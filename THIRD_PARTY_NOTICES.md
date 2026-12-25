@@ -53,7 +53,7 @@ including:
 
 The complete notices text is preserved at the top of
 `dist/assets/mermaid.min.js` and copied to
-`dist/licenses/mermaid.THIRD_PARTY_NOTICES.txt`.
+`dist/licenses/mermaid.THIRD_PARTY_NOTICES`.
 
 ## 3. Local assets copied to `dist/`
 
