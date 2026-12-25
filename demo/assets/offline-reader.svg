@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-label="Offline markdown reader pipeline">
+  <rect width="640" height="180" rx="16" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g font-family="system-ui, sans-serif" font-size="16" text-anchor="middle" fill="#24292f">
+    <rect x="24" y="64" width="116" height="52" rx="10" fill="#ffffff" stroke="#8c959f"/>
+    <text x="82" y="96">Markdown</text>
+    <path d="M148 90h28" stroke="#57606a" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="182" y="64" width="124" height="52" rx="10" fill="#ffffff" stroke="#8c959f"/>
+    <text x="244" y="96">DOMPurify</text>
+    <path d="M314 90h28" stroke="#57606a" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="348" y="24" width="130" height="52" rx="10" fill="#ffffff" stroke="#8c959f"/>
+    <text x="413" y="56">KaTeX + code</text>
+    <rect x="348" y="104" width="130" height="52" rx="10" fill="#ffffff" stroke="#8c959f"/>
+    <text x="413" y="136">Mermaid lazy</text>
+    <path d="M342 90l12 -40" stroke="#57606a" stroke-width="3" fill="none"/>
+    <path d="M342 90l12 40" stroke="#57606a" stroke-width="3" fill="none"/>
+    <rect x="496" y="64" width="120" height="52" rx="10" fill="#ffffff" stroke="#8c959f"/>
+    <text x="556" y="96">Offline DOM</text>
+    <path d="M482 90h10" stroke="#57606a" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0l8 4-8 4z" fill="#57606a"/>
+    </marker>
+  </defs>
+</svg>

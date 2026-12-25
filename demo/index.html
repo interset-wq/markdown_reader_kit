@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>markdown-reader-kit demo</title>
+  <link rel="stylesheet" href="../dist/markdown-reader.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="demo-bar">
+    <strong>markdown-reader-kit</strong>
+    <span class="demo-actions">
+      <label for="demo-locale">Language</label>
+      <select id="demo-locale">
+        <option value="en">English</option>
+        <option value="zh-CN">简体中文</option>
+      </select>
+      <button id="demo-theme" type="button">Theme: auto</button>
+    </span>
+  </header>
+  <main class="demo-layout">
+    <aside id="toc" class="demo-toc"></aside>
+    <article id="content" class="markdown-body" aria-busy="true"></article>
+  </main>
+  <script src="../dist/markdown-reader.js"></script>
+  <script src="sample.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>
