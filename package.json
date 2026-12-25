@@ -1,0 +1,80 @@
+{
+  "name": "markdown-reader-kit",
+  "version": "0.1.0",
+  "description": "Offline, CSP-friendly Markdown/GFM reader runtime for embedded WebViews and browsers",
+  "license": "MIT",
+  "type": "module",
+  "author": "interset-wq",
+  "homepage": "https://github.com/interset-wq/markdown_reader_kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/interset-wq/markdown_reader_kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/interset-wq/markdown_reader_kit/issues"
+  },
+  "keywords": [
+    "markdown",
+    "gfm",
+    "webview",
+    "offline",
+    "csp",
+    "katex",
+    "mermaid",
+    "highlight.js",
+    "dompurify"
+  ],
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "main": "./dist/markdown-reader.esm.js",
+  "module": "./dist/markdown-reader.esm.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/markdown-reader.esm.js"
+    },
+    "./global": "./dist/markdown-reader.js",
+    "./style.css": "./dist/markdown-reader.css",
+    "./assets/mermaid.min.js": "./dist/assets/mermaid.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "demo",
+    "README.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/markdown-reader.js",
+    "./dist/markdown-reader.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "highlight.js": "11.13.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.2.1",
+    "markdown-it-footnote": "4.1.0",
+    "mermaid": "13.0.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "30.0.0",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "jsdom": "29.1.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
