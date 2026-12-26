@@ -3,6 +3,14 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
+## v0.2.1 (2026-12-26)
+
+### Fixed
+
+- Fixed the npm publish GitHub Actions workflow to use trusted publishing
+  (`--provenance`, no registry-token placeholder) so tagged releases can be
+  published automatically.
+
 ## v0.2.0 (2026-12-26)
 
 ### Added
