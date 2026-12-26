@@ -3,6 +3,13 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
+## v0.2.2 (2026-12-26)
+
+### Fixed
+
+- Configure npm publish to use GitHub OIDC trusted publishing (remove the
+  setup-node token placeholder) so Actions can publish without an npm token.
+
 ## v0.2.1 (2026-12-26)
 
 ### Fixed

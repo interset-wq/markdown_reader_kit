@@ -1,6 +1,6 @@
 {
   "name": "markdown-reader-kit",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Offline, CSP-friendly Markdown/GFM reader runtime for embedded WebViews and browsers",
   "license": "MIT",
   "type": "module",

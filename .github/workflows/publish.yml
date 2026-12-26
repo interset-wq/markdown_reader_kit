@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
       - name: Use npm with trusted publishing support
@@ -31,4 +32,11 @@ jobs:
 
       - run: npm ci
       - run: npm test
-      - run: npm publish --provenance --access public
+
+      - name: Publish
+        run: |
+          npm config delete //registry.npmjs.org/:_authToken || true
+          npm publish --provenance --access public
+        env:
+          # Use GitHub OIDC trusted publishing instead of a token.
+          NODE_AUTH_TOKEN: ''
