@@ -6,6 +6,11 @@ export interface ReaderLabels {
   headingAnchorLabel: string;
   footnoteLabel: string;
   footnoteBackLabel: string;
+  alertNote: string;
+  alertTip: string;
+  alertImportant: string;
+  alertWarning: string;
+  alertCaution: string;
   copy: string;
   copied: string;
   copyCode: string;

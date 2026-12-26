@@ -57,6 +57,9 @@ describe('committed dist bundles', () => {
 
 Inline math $e^{i\\pi} + 1 = 0$.
 
+> [!TIP]
+> Alert **callout** rendered from the committed bundle.
+
 <script>window.__smokeXss = 1</script>
 
 \`\`\`js
@@ -87,6 +90,12 @@ Reference[^1].
     );
     expect(task.querySelector('code')?.textContent).toBe('code span');
     expect(content.querySelectorAll('.katex')).toHaveLength(1);
+    const alert = content.querySelector('.markdown-alert-tip')!;
+    expect(alert.getAttribute('role')).toBe('note');
+    expect(alert.querySelector('.markdown-alert-title')?.textContent).toBe(
+      'Tip',
+    );
+    expect(alert.querySelector('strong')?.textContent).toBe('callout');
     expect(
       content.querySelector('.footnotes-title')?.textContent,
     ).toBe('Footnotes');
@@ -122,6 +131,7 @@ Reference[^1].
     expect(esm.VERSION).toBe(pkg.version);
     expect(typeof esm.createReader).toBe('function');
     expect(typeof esm.renderMarkdown).toBe('function');
+    expect(esm.enLabels.alertNote).toBe('Note');
     expect(typeof esm.default?.createReader).toBe('function');
     expect(esm.default?.VERSION).toBe(pkg.version);
 

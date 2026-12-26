@@ -32,6 +32,17 @@
   --table-stripe: #f6f8fa;
   --shadow: 0 1px 2px rgba(27, 31, 36, 0.08);
 
+  --alert-note: #0969da;
+  --alert-note-bg: #ddf4ff;
+  --alert-tip: #1a7f37;
+  --alert-tip-bg: #dafbe1;
+  --alert-important: #8250df;
+  --alert-important-bg: #fbefff;
+  --alert-warning: #9a6700;
+  --alert-warning-bg: #fff8c5;
+  --alert-caution: #cf222e;
+  --alert-caution-bg: #ffebe9;
+
   --hljs-comment: #6e7781;
   --hljs-keyword: #cf222e;
   --hljs-string: #0a3069;
@@ -60,6 +71,17 @@
   --mark: #9e6a03;
   --table-stripe: #161b22;
   --shadow: none;
+
+  --alert-note: #58a6ff;
+  --alert-note-bg: rgba(56, 139, 253, 0.15);
+  --alert-tip: #3fb950;
+  --alert-tip-bg: rgba(63, 185, 80, 0.15);
+  --alert-important: #a371f7;
+  --alert-important-bg: rgba(163, 113, 247, 0.15);
+  --alert-warning: #d29922;
+  --alert-warning-bg: rgba(187, 128, 9, 0.15);
+  --alert-caution: #f85149;
+  --alert-caution-bg: rgba(248, 81, 73, 0.15);
 
   --hljs-comment: #8b949e;
   --hljs-keyword: #ff7b72;
@@ -214,6 +236,62 @@ blockquote {
   padding: 0.1em 1em;
   border-left: 4px solid var(--quote-border);
   color: var(--muted);
+}
+
+/* GFM alert callouts */
+.markdown-alert {
+  --alert-color: var(--alert-note);
+  --alert-bg: var(--alert-note-bg);
+  margin: 1.1em 0;
+  padding: 0.7em 1em;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--alert-color);
+  border-radius: 6px;
+  background: var(--alert-bg);
+  color: var(--text);
+}
+
+.markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-alert > p {
+  margin: 0.45em 0;
+}
+
+.markdown-alert-title {
+  margin: 0 0 0.35em;
+  color: var(--alert-color);
+  font-size: 0.92em;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.markdown-alert-note {
+  --alert-color: var(--alert-note);
+  --alert-bg: var(--alert-note-bg);
+}
+
+.markdown-alert-tip {
+  --alert-color: var(--alert-tip);
+  --alert-bg: var(--alert-tip-bg);
+}
+
+.markdown-alert-important {
+  --alert-color: var(--alert-important);
+  --alert-bg: var(--alert-important-bg);
+}
+
+.markdown-alert-warning {
+  --alert-color: var(--alert-warning);
+  --alert-bg: var(--alert-warning-bg);
+}
+
+.markdown-alert-caution {
+  --alert-color: var(--alert-caution);
+  --alert-bg: var(--alert-caution-bg);
 }
 
 hr {

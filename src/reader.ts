@@ -25,6 +25,7 @@ import {
   fixPictureElements,
   wrapTables,
 } from './code';
+import { decorateAlerts } from './alerts';
 import {
   collectHeadingsAndAnchors,
   renderTOCInto,
@@ -412,6 +413,7 @@ export class MarkdownReader {
     processImages(staged, mediaDeps);
 
     const toc = collectHeadingsAndAnchors(staged, labels);
+    decorateAlerts(staged, labels);
     decorateFootnotes(staged, labels);
     decorateCodeBlocks(staged, {
       labels,

@@ -3,6 +3,21 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
+## Unreleased
+
+### Added
+
+- GFM alert callouts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+  `> [!WARNING]`, `> [!CAUTION]`): case-insensitive, token-stream detection
+  that turns matching blockquotes into semantic `.markdown-alert` callouts with
+  `role="note"`, localized accessible titles (`alertNote`, `alertTip`,
+  `alertImportant`, `alertWarning`, `alertCaution`), nested Markdown content
+  and light/dark styling in `dist/markdown-reader.css`. Unknown, malformed or
+  inline marker lines remain ordinary blockquotes and all callout content is
+  still sanitized by DOMPurify.
+- README now documents npm installation (`npm install markdown-reader-kit`)
+  and removes the stale “not yet published” notice and alert limitation.
+
 ## v0.1.0 (2026-12-25)
 
 ### Added

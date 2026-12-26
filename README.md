@@ -41,7 +41,13 @@ with a documented API and committed browser-ready bundles.
 ## Features
 
 - **GFM**: tables with alignment, strikethrough, task lists, autolinks
-  (linkify), footnotes, fenced code, blockquotes and raw HTML.
+  (linkify), footnotes, fenced code, blockquotes, alert callouts and raw HTML.
+- **GFM alert callouts**: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+  `> [!WARNING]` and `> [!CAUTION]` render as semantic `.markdown-alert`
+  callouts with `role="note"`, localized accessible titles and nested Markdown
+  support (lists, code blocks, task lists, links and nested quotes/alerts).
+  Markers are case-insensitive and must stand alone on the blockquote's first
+  line; unknown or malformed markers remain ordinary blockquotes.
 - **Task lists without the `labelAfter` bug**: a custom markdown-it plugin
   removes the `[ ]` / `[x]` marker from the parsed inline token and inserts a
   disabled checkbox at the start of the first paragraph. Multi-line items keep
@@ -80,7 +86,7 @@ with a documented API and committed browser-ready bundles.
   Chinese built-in labels, per-key label overrides, content element selection.
 - **Strict-CSP friendly**: external CSS/JS only, local lazy Mermaid script,
   local KaTeX woff2 fonts, no remote assets in the built CSS, no eval.
-- **Tested**: 54 Vitest + jsdom tests, committed-bundle smoke tests, a real
+- **Tested**: 61 Vitest + jsdom tests, committed-bundle smoke tests, a real
   Markdown smoke harness, and a demo verified in headless Chrome with real
   Mermaid + CSP.
 
@@ -88,8 +94,10 @@ with a documented API and committed browser-ready bundles.
 
 ## Install / use in a mobile WebView
 
-The package is not yet published to npm. Either depend on this Git repository
-or copy the committed `dist/` directory into your app’s bundled WebView assets.
+The package is published on npm as `markdown-reader-kit` (currently `0.1.0`).
+Install it with `npm install markdown-reader-kit`, depend on this Git
+repository, or copy the committed `dist/` directory into your app’s bundled
+WebView assets.
 
 ### Copy-friendly layout
 
@@ -107,7 +115,13 @@ dist/
   types/                      # TypeScript declarations
 ```
 
-Copy `dist/` without a build step. If you use a bundler/ESM, install via Git:
+Copy `dist/` without a build step. If you use a bundler/ESM, install from npm:
+
+```bash
+npm install markdown-reader-kit
+```
+
+Or install directly from Git:
 
 ```bash
 npm install github:interset-wq/markdown_reader_kit
@@ -388,7 +402,8 @@ All user-facing strings live in `ReaderLabels`; override any key through
 `labelsForLocale(locale)`, `resolveLabels(locale, overrides)`).
 
 Keys: `tocLabel`, `tocTitle`, `headingAnchorLabel` (`{title}`),
-`footnoteLabel`, `footnoteBackLabel` (`{n}`), `copy`, `copied`, `copyCode`,
+`footnoteLabel`, `footnoteBackLabel` (`{n}`), `alertNote`, `alertTip`,
+`alertImportant`, `alertWarning`, `alertCaution`, `copy`, `copied`, `copyCode`,
 `copySource`, `copyMermaidSource`, `mermaidDiagram`, `mermaidRendering`,
 `mermaidTooLarge` (`{maxChars}`, `{maxLines}`), `mermaidRenderFailed`,
 `mermaidLoadFailed`, `mermaidLoadError`, `mermaidNoRender`, `imageUnavailable`,
@@ -516,6 +531,14 @@ this runtime.
   strikethrough, autolinks/linkify, fenced code, blockquotes, lists,
   footnotes, raw HTML (sanitized), task lists with `[ ]`/`[x]`/`[X]`
   including nested, ordered, loose and multi-line items.
+- GFM alert callouts: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+  `> [!WARNING]` and `> [!CAUTION]` (case-insensitive, marker alone on the
+  first blockquote line). They render as accessible `.markdown-alert` callouts
+  with localized titles (`alertNote`, `alertTip`, `alertImportant`,
+  `alertWarning`, `alertCaution` labels, overridable like other labels),
+  nested block/inline Markdown and nested alerts. Unknown tags, malformed
+  markers and markers followed by inline text on the same line remain normal
+  blockquotes.
 - Math: `$...$`, `$$...$$`, `\(...\)`, `\[...\]`; inline/display/table math;
   code spans/fences untouched. `$$`/`\[` display math may span lines.
 - Heading anchors and flat TOC; duplicate IDs get `-1`, `-2`; Unicode/CJK
@@ -529,8 +552,6 @@ this runtime.
 - Not a full Markdown editor, search index, annotation layer, book/chapter
   router, or content server; those belong to the host app /
   `webview_content_kit` (PullRead keeps its own UI/annotation book layer).
-- GFM alert callouts (`> [!NOTE]`) are not styled specially; they remain
-  regular blockquotes.
 - Raw HTML `<style>`/`style` attributes and iframes are stripped rather than
   preserved/degraded.
 - Remote images are not automatically proxied or cached; use `imageResolver`
@@ -563,7 +584,7 @@ toolchain of Vitest 5 / jsdom 29; see `engines` and `package-lock.json`).
 npm ci
 npm run typecheck     # tsc --noEmit
 npm run build         # rebuild dist/ (esbuild + declarations + CSS/fonts/licenses)
-npm test              # Vitest + jsdom: 54 tests
+npm test              # Vitest + jsdom: 61 tests
 npm run smoke -- path/to/file.md   # smoke-render Markdown with dist bundle + jsdom
 ```
 
@@ -577,7 +598,7 @@ npm run smoke -- path/to/file.md   # smoke-render Markdown with dist bundle + js
 - `dist/licenses/*` (third-party license texts)
 - `dist/types/*.d.ts` (TypeScript declarations)
 
-Tests cover GFM, the multi-line task-list regression, footnotes/TOC/anchors,
+Tests cover GFM, alert callouts, the multi-line task-list regression, footnotes/TOC/anchors,
 math (including table pipes and TeX escapes), code highlighting/copy, Mermaid
 guards/lazy loading/fallback/SVG sanitization, XSS and resolver URL safety,
 image resolution/offline placeholder/retry, localization, CSP/offline

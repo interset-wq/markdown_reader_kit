@@ -22,6 +22,7 @@ export const HTML_SANITIZE_CONFIG: Record<string, unknown> = {
   USE_PROFILES: { html: true, svg: true, svgFilters: true },
   ADD_ATTR: [
     'align',
+    'role',
     'srcset',
     'sizes',
     'controls',

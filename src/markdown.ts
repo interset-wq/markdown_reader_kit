@@ -16,6 +16,7 @@ import scala from 'highlight.js/lib/languages/scala';
 import haskell from 'highlight.js/lib/languages/haskell';
 import julia from 'highlight.js/lib/languages/julia';
 import { taskListPlugin } from './plugins/task-list';
+import { gfmAlertsPlugin } from './plugins/gfm-alerts';
 
 const EXTRA_LANGUAGES: Array<[string, Parameters<typeof hljs.registerLanguage>[1]]> = [
   ['dart', dart],
@@ -113,6 +114,7 @@ export function createMarkdownParser(
     },
   });
 
+  md.use(gfmAlertsPlugin);
   md.use(taskListPlugin);
   md.use(footnote);
   return md;
