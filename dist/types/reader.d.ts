@@ -10,6 +10,7 @@ export declare class MarkdownReader {
     private theme;
     private currentEffectiveTheme;
     private baseUrlOption?;
+    private features;
     private mathSettings;
     private mermaidSettings;
     private mermaidRenderer;

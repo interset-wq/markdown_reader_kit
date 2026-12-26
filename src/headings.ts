@@ -17,13 +17,19 @@ function uniqueId(base: string, used: Set<string>): string {
   return id;
 }
 
+export interface HeadingOptions {
+  anchors?: boolean;
+}
+
 /**
- * Assign stable, unique heading ids, append permalink anchors and return a
- * flat TOC. Runs on the sanitized DOM so raw HTML headings participate too.
+ * Assign stable, unique heading ids, optionally append permalink anchors, and
+ * return a flat TOC. Runs on the sanitized DOM so raw HTML headings
+ * participate too.
  */
 export function collectHeadingsAndAnchors(
   root: ParentNode,
   labels: ReaderLabels,
+  options: HeadingOptions = {},
 ): TocEntry[] {
   const doc = root.ownerDocument || document;
   const used = new Set<string>();
@@ -31,6 +37,7 @@ export function collectHeadingsAndAnchors(
   const headings = Array.from(
     root.querySelectorAll('h1, h2, h3, h4, h5, h6'),
   );
+  const anchorsEnabled = options.anchors !== false;
 
   for (const heading of headings) {
     const text = headingText(heading);
@@ -44,15 +51,17 @@ export function collectHeadingsAndAnchors(
     const displayText = text.slice(0, 200);
     toc.push({ level, text: displayText, id });
 
-    const anchor = doc.createElement('a');
-    anchor.className = 'heading-anchor';
-    anchor.setAttribute('href', `#${id}`);
-    anchor.setAttribute(
-      'aria-label',
-      formatLabel(labels.headingAnchorLabel, { title: displayText || id }),
-    );
-    anchor.textContent = '#';
-    heading.appendChild(anchor);
+    if (anchorsEnabled) {
+      const anchor = doc.createElement('a');
+      anchor.className = 'heading-anchor';
+      anchor.setAttribute('href', `#${id}`);
+      anchor.setAttribute(
+        'aria-label',
+        formatLabel(labels.headingAnchorLabel, { title: displayText || id }),
+      );
+      anchor.textContent = '#';
+      heading.appendChild(anchor);
+    }
   }
 
   return toc;

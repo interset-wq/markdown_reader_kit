@@ -87,6 +87,28 @@ export interface MathOptions {
 export interface HighlightOptions {
     enabled?: boolean;
 }
+export interface ReaderFeatures {
+    /** Render inline/display math with KaTeX. Default: true. */
+    math?: boolean;
+    /** Render fenced Mermaid diagrams. Default: true. */
+    mermaid?: boolean;
+    /** Syntax-highlight fenced code blocks with highlight.js. Default: true. */
+    highlight?: boolean;
+    /** Enable markdown-it footnote parsing and footnote UI decoration. Default: true. */
+    footnotes?: boolean;
+    /** Enable GFM-style task list checkboxes. Default: true. */
+    taskLists?: boolean;
+    /** Add permalink anchors to headings. Default: true. */
+    anchors?: boolean;
+    /**
+     * Sanitize rendered HTML with DOMPurify. Default: true.
+     * Disabling this removes the built-in XSS protection and should only be
+     * used when the HTML is already trusted or sanitized by the host.
+     */
+    sanitize?: boolean;
+    /** Auto-link plain URLs in text. Default: true. */
+    linkify?: boolean;
+}
 export interface CopyInfo {
     language: string;
     kind: 'code' | 'mermaid';
@@ -127,6 +149,8 @@ export interface ReaderOptions {
     mermaid?: boolean | MermaidOptions;
     math?: boolean | MathOptions;
     highlight?: boolean | HighlightOptions;
+    /** Feature toggles for expensive/optional features. Defaults preserve existing behavior. */
+    features?: ReaderFeatures;
     onCopy?: (text: string, info: CopyInfo) => void | Promise<void>;
     onLinkClick?: (href: string, info: LinkClickInfo, event: MouseEvent) => boolean | void;
     onRender?: (result: RenderResult) => void;

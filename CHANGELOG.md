@@ -3,10 +3,19 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
-## Unreleased
+## v0.2.0 (2026-12-26)
 
 ### Added
 
+- `destroy()` on `MarkdownReader` instances cleans up instance-owned runtime
+  listeners/state (content click handler, theme media query listener, Mermaid
+  renderer state), invalidates pending renders, is idempotent, and makes
+  further `render()` calls reject.
+- `ReaderOptions.features` toggles for lightweight hosts:
+  `math`, `mermaid`, `highlight`, `footnotes`, `taskLists`, `anchors`,
+  `sanitize`, and `linkify`. Defaults preserve existing rendering and
+  sanitization remains enabled unless `features.sanitize` is explicitly set to
+  `false`.
 - GFM alert callouts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
   `> [!WARNING]`, `> [!CAUTION]`): case-insensitive, token-stream detection
   that turns matching blockquotes into semantic `.markdown-alert` callouts with
@@ -17,6 +26,12 @@ Format follows Keep a Changelog; versions use semantic versioning.
   still sanitized by DOMPurify.
 - README now documents npm installation (`npm install markdown-reader-kit`)
   and removes the stale “not yet published” notice and alert limitation.
+
+### Changed
+
+- README motivation/examples were rewritten to be generic for Markdown/WebView
+  host apps, removing project-specific inaccessible references.
+- README installation now prefers the published npm package (`npm install markdown-reader-kit`) and keeps Git/local `dist/` copy as alternatives.
 
 ## v0.1.0 (2026-12-25)
 

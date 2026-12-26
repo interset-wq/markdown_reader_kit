@@ -259,6 +259,11 @@ export class MermaidRenderer {
     this.pending = [];
   }
 
+  destroy(): void {
+    this.pending = [];
+    this.loadPromise = null;
+  }
+
   prepare(root: Element): MermaidSummary {
     const labels = this.deps.getLabels();
     const settings = this.settings;

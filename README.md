@@ -20,13 +20,14 @@ It pairs naturally with
 ## Why this exists
 
 Building a mobile offline reader on top of a WebView means wiring together
-markdown-it + GFM/anchors/footnotes/task lists + DOMPurify + highlight.js +
-KaTeX + Mermaid, plus strict CSP, offline behavior and no-device tests.
-PullRead had to solve, and retest, all of these in app code:
+Markdown/GFM parsing, anchors/footnotes/task lists, DOMPurify, syntax
+highlighting, KaTeX, Mermaid, strict CSP, offline behavior, and no-device
+tests. A typical offline reader host app has to solve, and keep retesting,
+issues like these:
 
-- a multi-line checklist duplication bug caused by the task-list plugin’s
+- a multi-line checklist duplication bug caused by a task-list plugin
   `labelAfter` mode;
-- Mermaid size guards, lazy loading and visible source fallbacks;
+- Mermaid size guards, lazy loading, and visible source fallbacks;
 - rewriting remote/relative images through a local proxy and showing a
   retryable offline placeholder;
 - sanitizing raw HTML and Mermaid SVG without breaking KaTeX/Mermaid styles;
@@ -86,7 +87,7 @@ with a documented API and committed browser-ready bundles.
   Chinese built-in labels, per-key label overrides, content element selection.
 - **Strict-CSP friendly**: external CSS/JS only, local lazy Mermaid script,
   local KaTeX woff2 fonts, no remote assets in the built CSS, no eval.
-- **Tested**: 61 Vitest + jsdom tests, committed-bundle smoke tests, a real
+- **Tested**: 71 Vitest + jsdom tests, committed-bundle smoke tests, a real
   Markdown smoke harness, and a demo verified in headless Chrome with real
   Mermaid + CSP.
 
@@ -94,10 +95,23 @@ with a documented API and committed browser-ready bundles.
 
 ## Install / use in a mobile WebView
 
-The package is published on npm as `markdown-reader-kit` (currently `0.1.0`).
-Install it with `npm install markdown-reader-kit`, depend on this Git
-repository, or copy the committed `dist/` directory into your app’s bundled
-WebView assets.
+The package is published on npm as `markdown-reader-kit`.
+
+### Install
+
+```bash
+npm install markdown-reader-kit
+```
+
+```js
+import { createReader, renderMarkdown, RECOMMENDED_CSP } from 'markdown-reader-kit';
+import 'markdown-reader-kit/style.css';
+```
+
+**Alternatives:**
+
+- Install directly from Git: `npm install github:interset-wq/markdown_reader_kit`
+- Copy the committed `dist/` directory into your app’s bundled WebView assets (no build step).
 
 ### Copy-friendly layout
 
@@ -113,18 +127,6 @@ dist/
   assets/mermaid.min.js       # lazy local Mermaid (2.5 MB, only loaded on demand)
   licenses/                   # third-party license texts
   types/                      # TypeScript declarations
-```
-
-Copy `dist/` without a build step. If you use a bundler/ESM, install from npm:
-
-```bash
-npm install markdown-reader-kit
-```
-
-Or install directly from Git:
-
-```bash
-npm install github:interset-wq/markdown_reader_kit
 ```
 
 ```js
@@ -301,6 +303,7 @@ Mermaid rendering is awaited (or resolves immediately when no diagram exists).
 | `mermaid` | `boolean \| MermaidOptions` | enabled | `{ enabled, lazy, maxSourceChars, maxSourceLines, scriptUrl, loader }`. `false` disables entirely. `lazy` defaults `true`; `false` preloads on construction. `scriptUrl` is resolved against `assetBaseUrl`. `loader` overrides script injection (useful for bundlers/tests). |
 | `math` | `boolean \| MathOptions` | enabled | `{ enabled, throwOnError, strict, trust, delimiters }`. Defaults: `throwOnError: false`, `strict: 'ignore'`, `trust: false`, delimiters `$$`, `\[`, `\(`, `$`. |
 | `highlight` | `boolean \| { enabled }` | enabled | Toggle highlight.js; code blocks remain styled/escaped. |
+| `features` | `ReaderFeatures` | all enabled | Lightweight host toggles: `{ math, mermaid, highlight, footnotes, taskLists, anchors, sanitize, linkify }`. Omitted/`true` values keep the default behavior. Set a feature to `false` to skip that work. `sanitize` defaults to `true`; disabling it removes built-in DOMPurify sanitization and should only be used for already-trusted HTML. |
 | `onCopy` | `(text, info) => void \| Promise` | Clipboard API fallback | `info = { language, kind: 'code' \| 'mermaid' }`. Recommended in WebViews. |
 | `onLinkClick` | `(href, info, event) => boolean \| void` | none | Called for non-hash links after resolution; return `true` to prevent default navigation. `info = { href, external }` (`external` compares origin with `baseUrl`). |
 | `onRender` | `(result) => void` | none | Called after DOM + Mermaid settle. Exceptions are ignored. |
@@ -319,7 +322,7 @@ Mermaid rendering is awaited (or resolves immediately when no diagram exists).
 | `getTOC()` | Copy of the last TOC (`[{ level, text, id }]`). |
 | `getLastResult()` | Last `RenderResult` or `null`. |
 | `renderTOC(container, toc?)` | Renders a `<nav class="reader-toc">` with title and links into an element/selector (replaces its children) and returns the `nav`. |
-| `destroy()` | Removes listeners and invalidates pending renders. |
+| `destroy()` | Removes instance-owned listeners (content click handler, theme media query listener), clears Mermaid runtime state, invalidates pending renders, and makes future `render()` calls reject. Safe to call multiple times; it does not remove already-rendered DOM content. |
 
 ### One-shot helper
 
@@ -550,8 +553,8 @@ this runtime.
 **Limitations / non-goals**
 
 - Not a full Markdown editor, search index, annotation layer, book/chapter
-  router, or content server; those belong to the host app /
-  `webview_content_kit` (PullRead keeps its own UI/annotation book layer).
+  router, or content server; those belong to the host app or companion layers
+  such as `webview_content_kit`.
 - Raw HTML `<style>`/`style` attributes and iframes are stripped rather than
   preserved/degraded.
 - Remote images are not automatically proxied or cached; use `imageResolver`
@@ -584,7 +587,7 @@ toolchain of Vitest 5 / jsdom 29; see `engines` and `package-lock.json`).
 npm ci
 npm run typecheck     # tsc --noEmit
 npm run build         # rebuild dist/ (esbuild + declarations + CSS/fonts/licenses)
-npm test              # Vitest + jsdom: 61 tests
+npm test              # Vitest + jsdom: 71 tests
 npm run smoke -- path/to/file.md   # smoke-render Markdown with dist bundle + jsdom
 ```
 
@@ -605,7 +608,7 @@ image resolution/offline placeholder/retry, localization, CSP/offline
 assumptions, committed dist assets, the browser global bundle and the ESM
 bundle. Fixtures live in `test/fixtures/`. `scripts/smoke.mjs` is a reusable
 headless-jsdom smoke harness used on this project’s fixtures and on real-world
-documents such as PullRead’s `README.md`/`CHANGELOG.md`.
+including large real-world project documents such as a project's own README and changelog.
 
 ---
 

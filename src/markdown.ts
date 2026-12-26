@@ -55,6 +55,9 @@ export function escapeHtml(value: string): string {
 
 export interface MarkdownParserOptions {
   highlight?: boolean;
+  linkify?: boolean;
+  footnotes?: boolean;
+  taskLists?: boolean;
 }
 
 export function createMarkdownParser(
@@ -62,10 +65,13 @@ export function createMarkdownParser(
 ): MarkdownItInstance {
   registerLanguages();
   const highlightEnabled = options.highlight !== false;
+  const linkifyEnabled = options.linkify !== false;
+  const footnotesEnabled = options.footnotes !== false;
+  const taskListsEnabled = options.taskLists !== false;
 
   const md = new MarkdownIt({
     html: true,
-    linkify: true,
+    linkify: linkifyEnabled,
     typographer: false,
     breaks: false,
     highlight(code: string, lang: string): string {
@@ -115,8 +121,8 @@ export function createMarkdownParser(
   });
 
   md.use(gfmAlertsPlugin);
-  md.use(taskListPlugin);
-  md.use(footnote);
+  if (taskListsEnabled) md.use(taskListPlugin);
+  if (footnotesEnabled) md.use(footnote);
   return md;
 }
 

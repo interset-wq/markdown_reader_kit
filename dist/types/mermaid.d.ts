@@ -28,6 +28,7 @@ export declare class MermaidRenderer {
     get settings(): ResolvedMermaidSettings;
     preload(): void;
     reset(root: Element): void;
+    destroy(): void;
     prepare(root: Element): MermaidSummary;
     render(root: Element, isCurrent: () => boolean): Promise<MermaidSummary>;
     private load;

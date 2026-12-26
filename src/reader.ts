@@ -5,6 +5,7 @@ import type {
   MathDelimiter,
   MathOptions,
   MermaidSummary,
+  ReaderFeatures,
   ReaderLabels,
   ReaderOptions,
   RenderResult,
@@ -143,12 +144,44 @@ function resolveMathSettings(value?: boolean | MathOptions): ResolvedMathSetting
   };
 }
 
-function resolveHighlightEnabled(value: ReaderOptions['highlight']): boolean {
+interface ResolvedFeatures {
+  math: boolean;
+  mermaid: boolean;
+  highlight: boolean;
+  footnotes: boolean;
+  taskLists: boolean;
+  anchors: boolean;
+  sanitize: boolean;
+  linkify: boolean;
+}
+
+function resolveHighlightEnabled(
+  value: ReaderOptions['highlight'],
+  features?: ReaderFeatures,
+): boolean {
+  if (features?.highlight === false) return false;
   if (value === false) return false;
   if (value && typeof value === 'object' && value.enabled === false) {
     return false;
   }
   return true;
+}
+
+function resolveFeatures(options: ReaderOptions): ResolvedFeatures {
+  const features = options.features || {};
+  const highlight = resolveHighlightEnabled(options.highlight, features);
+  const math = features.math !== false && options.math !== false;
+  const mermaid = features.mermaid !== false && options.mermaid !== false;
+  return {
+    math,
+    mermaid,
+    highlight,
+    footnotes: features.footnotes !== false,
+    taskLists: features.taskLists !== false,
+    anchors: features.anchors !== false,
+    sanitize: features.sanitize !== false,
+    linkify: features.linkify !== false,
+  };
 }
 
 export class MarkdownReader {
@@ -161,6 +194,7 @@ export class MarkdownReader {
   private theme: Theme;
   private currentEffectiveTheme: 'light' | 'dark' = 'light';
   private baseUrlOption?: string;
+  private features: ResolvedFeatures;
   private mathSettings: ResolvedMathSettings;
   private mermaidSettings = resolveMermaidOptions(undefined);
   private mermaidRenderer: MermaidRenderer | null = null;
@@ -181,13 +215,21 @@ export class MarkdownReader {
     this.baseUrlOption = options.baseUrl;
     this.content = resolveContentElement(options.content);
     this.assetBaseUrl = resolveAssetBaseUrl(options.assetBaseUrl);
+    this.features = resolveFeatures(options);
     this.mathSettings = resolveMathSettings(options.math);
+    if (!this.features.math) {
+      this.mathSettings.enabled = false;
+    }
 
-    const highlightEnabled = resolveHighlightEnabled(options.highlight);
-    this.md = createMarkdownParser({ highlight: highlightEnabled });
+    this.md = createMarkdownParser({
+      highlight: this.features.highlight,
+      linkify: this.features.linkify,
+      footnotes: this.features.footnotes,
+      taskLists: this.features.taskLists,
+    });
 
     this.mermaidSettings = resolveMermaidOptions(options.mermaid);
-    if (this.mermaidSettings.enabled) {
+    if (this.features.mermaid && this.mermaidSettings.enabled) {
       this.mermaidRenderer = new MermaidRenderer({
         getLabels: () => this.labels,
         getTheme: () => this.currentEffectiveTheme,
@@ -286,14 +328,14 @@ export class MarkdownReader {
   }
 
   private rerenderMermaid(): void {
-    if (!this.mermaidRenderer) return;
+    if (!this.mermaidRenderer || this.destroyed) return;
     const seq = ++this.renderSeq;
     this.mermaidRenderer.reset(this.content);
     this.mermaidRenderer.prepare(this.content);
     void this.mermaidRenderer
       .render(this.content, () => seq === this.renderSeq)
       .then((summary) => {
-        if (seq !== this.renderSeq || !this.lastResult) return;
+        if (seq !== this.renderSeq || !this.lastResult || this.destroyed) return;
         this.lastResult = {
           ...this.lastResult,
           html: this.content.innerHTML,
@@ -380,7 +422,10 @@ export class MarkdownReader {
     content.setAttribute('aria-busy', 'true');
 
     let rendered: string;
-    const protectedMath = protectMath(String(markdown ?? ''));
+    const source = String(markdown ?? '');
+    const protectedMath = this.features.math
+      ? protectMath(source)
+      : { text: source, replacements: [] as string[] };
     try {
       rendered = renderMarkdownToHtml(this.md, protectedMath.text);
     } catch (error) {
@@ -389,10 +434,10 @@ export class MarkdownReader {
       throw new Error(`${labels.renderFailed}: ${message}`);
     }
 
-    const clean = restoreProtectedMath(
-      sanitizeHtml(rendered),
-      protectedMath.replacements,
-    );
+    const sanitized = this.features.sanitize ? sanitizeHtml(rendered) : rendered;
+    const clean = this.features.math
+      ? restoreProtectedMath(sanitized, protectedMath.replacements)
+      : sanitized;
 
     // Stage the DOM in an inert <template> fragment so images are resolved or
     // replaced with offline placeholders before the browser can request them.
@@ -400,7 +445,9 @@ export class MarkdownReader {
     template.innerHTML = clean;
     const staged = template.content;
 
-    normalizeFormControls(staged);
+    if (this.features.sanitize) {
+      normalizeFormControls(staged);
+    }
 
     const mediaDeps = {
       baseUrl: this.baseUrl,
@@ -412,9 +459,13 @@ export class MarkdownReader {
     processLinks(staged, mediaDeps);
     processImages(staged, mediaDeps);
 
-    const toc = collectHeadingsAndAnchors(staged, labels);
+    const toc = collectHeadingsAndAnchors(staged, labels, {
+      anchors: this.features.anchors,
+    });
     decorateAlerts(staged, labels);
-    decorateFootnotes(staged, labels);
+    if (this.features.footnotes) {
+      decorateFootnotes(staged, labels);
+    }
     decorateCodeBlocks(staged, {
       labels,
       onCopy: this.options.onCopy,
@@ -433,7 +484,7 @@ export class MarkdownReader {
       tooLarge: 0,
       skipped: 0,
     };
-    if (this.mermaidRenderer && this.mermaidSettings.enabled) {
+    if (this.mermaidRenderer && this.features.mermaid && this.mermaidSettings.enabled) {
       this.mermaidRenderer.prepare(content);
       try {
         mermaidSummary = await this.mermaidRenderer.render(
@@ -487,6 +538,8 @@ export class MarkdownReader {
     }
     this.mediaQuery = null;
     this.mediaQueryListener = null;
+    this.mermaidRenderer?.destroy();
+    this.mermaidRenderer = null;
   }
 }
 
