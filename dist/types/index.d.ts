@@ -6,8 +6,9 @@ import { buildTOCElement, renderTOCInto } from './headings';
 import { sanitizeHtml, sanitizeMermaidSvg, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG } from './sanitize';
 import { createMarkdownParser, renderMarkdownToHtml } from './markdown';
 import { VERSION } from './version';
+import { clearWindowSelection, readSelection } from './selection';
 export * from './types';
-export { MarkdownReader, createReader, renderMarkdown, formatLabel, enLabels, zhCNLabels, labelsForLocale, resolveLabels, LABEL_KEYS, slugify, resolveBaseUrl, defaultResolveUrl, validateResolvedImageUrl, validateResolvedLinkUrl, MermaidRenderer, mermaidSourceTooLarge, resolveMermaidOptions, DEFAULT_MERMAID_MAX_SOURCE_CHARS, DEFAULT_MERMAID_MAX_SOURCE_LINES, buildTOCElement, renderTOCInto, sanitizeHtml, sanitizeMermaidSvg, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG, createMarkdownParser, renderMarkdownToHtml, VERSION, };
+export { MarkdownReader, createReader, renderMarkdown, formatLabel, enLabels, zhCNLabels, labelsForLocale, resolveLabels, LABEL_KEYS, slugify, resolveBaseUrl, defaultResolveUrl, validateResolvedImageUrl, validateResolvedLinkUrl, MermaidRenderer, mermaidSourceTooLarge, resolveMermaidOptions, DEFAULT_MERMAID_MAX_SOURCE_CHARS, DEFAULT_MERMAID_MAX_SOURCE_LINES, buildTOCElement, renderTOCInto, sanitizeHtml, sanitizeMermaidSvg, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG, createMarkdownParser, renderMarkdownToHtml, readSelection, clearWindowSelection, VERSION, };
 export declare const RECOMMENDED_CSP: string;
 export declare const RECOMMENDED_CSP_REMOTE_MEDIA: string;
 declare const api: {
@@ -38,6 +39,8 @@ declare const api: {
     MERMAID_SANITIZE_CONFIG: Record<string, unknown>;
     createMarkdownParser: typeof createMarkdownParser;
     renderMarkdownToHtml: typeof renderMarkdownToHtml;
+    readSelection: typeof readSelection;
+    clearWindowSelection: typeof clearWindowSelection;
     RECOMMENDED_CSP: string;
     RECOMMENDED_CSP_REMOTE_MEDIA: string;
     VERSION: string;

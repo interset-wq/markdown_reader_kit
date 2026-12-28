@@ -307,6 +307,8 @@ Mermaid rendering is awaited (or resolves immediately when no diagram exists).
 | `onCopy` | `(text, info) => void \| Promise` | Clipboard API fallback | `info = { language, kind: 'code' \| 'mermaid' }`. Recommended in WebViews. |
 | `onLinkClick` | `(href, info, event) => boolean \| void` | none | Called for non-hash links after resolution; return `true` to prevent default navigation. `info = { href, external }` (`external` compares origin with `baseUrl`). |
 | `onRender` | `(result) => void` | none | Called after DOM + Mermaid settle. Exceptions are ignored. |
+| `onFind` | `(result) => void` | none | Called when `find()`, `findNext()` or `clearFind()` changes matches. `result = { query, total, index }` (1-based current match). |
+| `onSelectionChange` | `(selection \| null) => void` | none | Called on document `selectionchange` for non-collapsed selections inside the content element. Selections inside `[data-reader-ui]` or `[data-reader-selection-ignore]` elements are ignored. Exceptions are ignored. |
 
 ### Reader methods
 
@@ -322,7 +324,14 @@ Mermaid rendering is awaited (or resolves immediately when no diagram exists).
 | `getTOC()` | Copy of the last TOC (`[{ level, text, id }]`). |
 | `getLastResult()` | Last `RenderResult` or `null`. |
 | `renderTOC(container, toc?)` | Renders a `<nav class="reader-toc">` with title and links into an element/selector (replaces its children) and returns the `nav`. |
-| `destroy()` | Removes instance-owned listeners (content click handler, theme media query listener), clears Mermaid runtime state, invalidates pending renders, and makes future `render()` calls reject. Safe to call multiple times; it does not remove already-rendered DOM content. |
+| `find(query, options?)` | Highlights text matches with `<mark class="mdr-find-hit">` and focuses the first match. Options: `{ wholeWord, caseSensitive, scroll }` (defaults `wholeWord: false`, `caseSensitive: false`, `scroll: true`). Skips code blocks, form controls and `[data-reader-find-ignore]` nodes. Returns `{ query, total, index }`. |
+| `findNext(direction?, options?)` | Moves to the next (`1`, default) or previous (`-1`) match. Options: `{ wrap, scroll }` (default both `true`). Returns `{ query, total, index }`. |
+| `clearFind()` | Removes all find highlights and restores the original text nodes. Returns `{ query: '', total: 0, index: 0 }`. |
+| `getFindResult()` | Copy of the last find result. |
+| `getSelection()` | Returns the active non-collapsed selection inside the content element (`{ text, range, rect, startElement, endElement, commonAncestor }`) or `null`. |
+| `clearSelection()` | Clears the window selection and emits `null` to `onSelectionChange`. |
+| `setSelectionChangeHandler(handler \| null)` | Replaces or detaches the selection-change handler. `onSelectionChange` installs the initial handler. |
+| `destroy()` | Removes instance-owned listeners (content click handler, theme media query listener, selection listener, find controller), clears Mermaid runtime state, invalidates pending renders, and makes future `render()` calls reject. Safe to call multiple times; it does not remove already-rendered DOM content. |
 
 ### One-shot helper
 
@@ -431,8 +440,9 @@ const reader = MarkdownReader.createReader({
 `slugify`, `resolveBaseUrl`, `defaultResolveUrl`, `validateResolvedImageUrl`,
 `validateResolvedLinkUrl`, `mermaidSourceTooLarge`, `resolveMermaidOptions`,
 `buildTOCElement`, `renderTOCInto`, `sanitizeHtml`, `sanitizeMermaidSvg`,
-`createMarkdownParser`, `renderMarkdownToHtml`, `RECOMMENDED_CSP`,
-`RECOMMENDED_CSP_REMOTE_MEDIA`, `VERSION`, and all TypeScript types.
+`createMarkdownParser`, `renderMarkdownToHtml`, `readSelection`,
+`clearWindowSelection`, `RECOMMENDED_CSP`, `RECOMMENDED_CSP_REMOTE_MEDIA`,
+`VERSION`, and all TypeScript types.
 
 ---
 

@@ -37,6 +37,7 @@ import {
   renderMarkdownToHtml,
 } from './markdown';
 import { VERSION } from './version';
+import { clearWindowSelection, readSelection } from './selection';
 
 export * from './types';
 export {
@@ -67,6 +68,8 @@ export {
   MERMAID_SANITIZE_CONFIG,
   createMarkdownParser,
   renderMarkdownToHtml,
+  readSelection,
+  clearWindowSelection,
   VERSION,
 };
 
@@ -126,6 +129,8 @@ const api = {
   MERMAID_SANITIZE_CONFIG,
   createMarkdownParser,
   renderMarkdownToHtml,
+  readSelection,
+  clearWindowSelection,
   RECOMMENDED_CSP,
   RECOMMENDED_CSP_REMOTE_MEDIA,
   VERSION,

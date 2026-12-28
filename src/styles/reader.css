@@ -24,6 +24,8 @@
   --code-bg: #f6f8fa;
   --inline-code-bg: rgba(175, 184, 193, 0.22);
   --mark: #fff3a3;
+  --find-hit: #fff3a3;
+  --find-current: #ffb86b;
   --table-stripe: #f6f8fa;
   --shadow: 0 1px 2px rgba(27, 31, 36, 0.08);
 
@@ -64,6 +66,8 @@
   --code-bg: #161b22;
   --inline-code-bg: rgba(110, 118, 129, 0.34);
   --mark: #9e6a03;
+  --find-hit: #6e4c00;
+  --find-current: #b35900;
   --table-stripe: #161b22;
   --shadow: none;
 
@@ -807,6 +811,19 @@ mark {
   border-radius: 3px;
   background: var(--mark);
   color: inherit;
+}
+
+mark.mdr-find-hit {
+  padding: 0;
+  border-radius: 2px;
+  background: var(--find-hit);
+  color: inherit;
+}
+
+mark.mdr-find-hit.mdr-find-current {
+  background: var(--find-current);
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
 }
 
 del {

@@ -175,6 +175,46 @@ export interface RenderResult {
   mermaid: MermaidSummary;
 }
 
+export interface FindOptions {
+  /** Match only whole ASCII word characters at the query boundaries. */
+  wholeWord?: boolean;
+  /** Match letter case exactly. Defaults to false. */
+  caseSensitive?: boolean;
+  /** Scroll the first match into view. Defaults to true. */
+  scroll?: boolean;
+}
+
+export interface FindNextOptions {
+  /** Wrap around to the first/last match. Defaults to true. */
+  wrap?: boolean;
+  /** Scroll the new current match into view. Defaults to true. */
+  scroll?: boolean;
+}
+
+export interface FindResult {
+  /** Trimmed query; empty when no search is active. */
+  query: string;
+  /** Total highlighted matches in the content element. */
+  total: number;
+  /** 1-based current match, or 0 when there is no match. */
+  index: number;
+}
+
+export interface ReaderSelection {
+  /** Selected text including leading/trailing whitespace as reported by DOM. */
+  text: string;
+  /** Active DOM range inside the reader content element. */
+  range: Range;
+  /** Bounding client rectangle when the environment supports it. */
+  rect: DOMRect | null;
+  /** Element containing the start boundary, when available. */
+  startElement: Element | null;
+  /** Element containing the end boundary, when available. */
+  endElement: Element | null;
+  /** Element wrapping the whole range, when available. */
+  commonAncestor: Element | null;
+}
+
 export interface ReaderOptions {
   /** Element or selector receiving rendered Markdown. Defaults to `#content`, then `body`. */
   content?: Element | string | null;
@@ -199,6 +239,14 @@ export interface ReaderOptions {
     event: MouseEvent,
   ) => boolean | void;
   onRender?: (result: RenderResult) => void;
+  /** Called whenever `find()`, `findNext()` or `clearFind()` updates matches. */
+  onFind?: (result: FindResult) => void;
+  /**
+   * Called on document selection changes inside the content element. Pass
+   * `undefined` to avoid attaching the listener. Selections inside elements
+   * marked `data-reader-ui` or `data-reader-selection-ignore` are ignored.
+   */
+  onSelectionChange?: (selection: ReaderSelection | null) => void;
 }
 
 export interface RenderTOCNavigateOptions {

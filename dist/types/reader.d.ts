@@ -1,5 +1,5 @@
 import type { MarkdownIt as MarkdownItInstance } from 'markdown-it';
-import type { ReaderLabels, ReaderOptions, RenderResult, Theme, TocEntry } from './types';
+import type { FindNextOptions, FindOptions, FindResult, ReaderLabels, ReaderOptions, ReaderSelection, RenderResult, Theme, TocEntry } from './types';
 import { formatLabel } from './i18n';
 export declare class MarkdownReader {
     readonly content: HTMLElement;
@@ -20,7 +20,10 @@ export declare class MarkdownReader {
     private lastResult;
     private renderSeq;
     private destroyed;
+    private readonly findController;
+    private selectionChangeHandler;
     private readonly handleContentClick;
+    private readonly handleSelectionChange;
     constructor(options?: ReaderOptions);
     private get baseUrl();
     private bindMediaQuery;
@@ -39,6 +42,14 @@ export declare class MarkdownReader {
     renderTOC(container: Element | string, toc?: TocEntry[]): HTMLElement;
     private decorateMath;
     render(markdown: string): Promise<RenderResult>;
+    find(query: string, options?: FindOptions): FindResult;
+    findNext(direction?: number, options?: FindNextOptions): FindResult;
+    clearFind(): FindResult;
+    getFindResult(): FindResult;
+    getSelection(): ReaderSelection | null;
+    clearSelection(): void;
+    setSelectionChangeHandler(handler: ((selection: ReaderSelection | null) => void) | null): void;
+    private emitSelection;
     destroy(): void;
 }
 export declare function createReader(options?: ReaderOptions): MarkdownReader;

@@ -1,6 +1,9 @@
 import type { MarkdownIt as MarkdownItInstance } from 'markdown-it';
 import renderMathInElement from 'katex/contrib/auto-render';
 import type {
+  FindNextOptions,
+  FindOptions,
+  FindResult,
   LinkClickInfo,
   MathDelimiter,
   MathOptions,
@@ -8,6 +11,7 @@ import type {
   ReaderFeatures,
   ReaderLabels,
   ReaderOptions,
+  ReaderSelection,
   RenderResult,
   Theme,
   TocEntry,
@@ -49,6 +53,8 @@ import {
   resolveLabels,
 } from './i18n';
 import { isExternalUrl, resolveBaseUrl } from './url';
+import { FindController } from './find';
+import { clearWindowSelection, readSelection } from './selection';
 
 const DEFAULT_MATH_DELIMITERS: MathDelimiter[] = [
   { left: '$$', right: '$$', display: true },
@@ -205,8 +211,13 @@ export class MarkdownReader {
   private lastResult: RenderResult | null = null;
   private renderSeq = 0;
   private destroyed = false;
+  private readonly findController: FindController;
+  private selectionChangeHandler:
+    | ((selection: ReaderSelection | null) => void)
+    | null = null;
 
   private readonly handleContentClick: (event: MouseEvent) => void;
+  private readonly handleSelectionChange: () => void;
 
   constructor(options: ReaderOptions = {}) {
     this.options = { ...options };
@@ -215,6 +226,16 @@ export class MarkdownReader {
     this.baseUrlOption = options.baseUrl;
     this.content = resolveContentElement(options.content);
     this.assetBaseUrl = resolveAssetBaseUrl(options.assetBaseUrl);
+    this.findController = new FindController(this.content, (result) => {
+      this.options.onFind?.(result);
+    });
+    this.handleSelectionChange = () => {
+      if (!this.selectionChangeHandler) return;
+      this.emitSelection(readSelection(this.content));
+    };
+    if (typeof options.onSelectionChange === 'function') {
+      this.setSelectionChangeHandler(options.onSelectionChange);
+    }
     this.features = resolveFeatures(options);
     this.mathSettings = resolveMathSettings(options.math);
     if (!this.features.math) {
@@ -472,6 +493,7 @@ export class MarkdownReader {
     });
     wrapTables(staged);
 
+    this.findController.clear();
     content.replaceChildren();
     content.appendChild(staged);
     finalizeImages(content);
@@ -524,10 +546,64 @@ export class MarkdownReader {
     return result;
   }
 
+  find(query: string, options: FindOptions = {}): FindResult {
+    return this.findController.find(query, options);
+  }
+
+  findNext(
+    direction: number = 1,
+    options: FindNextOptions = {},
+  ): FindResult {
+    return this.findController.findNext(direction, options);
+  }
+
+  clearFind(): FindResult {
+    return this.findController.clear();
+  }
+
+  getFindResult(): FindResult {
+    return this.findController.getResult();
+  }
+
+  getSelection(): ReaderSelection | null {
+    return readSelection(this.content);
+  }
+
+  clearSelection(): void {
+    clearWindowSelection();
+    this.emitSelection(null);
+  }
+
+  setSelectionChangeHandler(
+    handler: ((selection: ReaderSelection | null) => void) | null,
+  ): void {
+    if (this.destroyed) return;
+    if (this.selectionChangeHandler === handler) return;
+    if (this.selectionChangeHandler && typeof document !== 'undefined') {
+      document.removeEventListener('selectionchange', this.handleSelectionChange);
+    }
+    this.selectionChangeHandler = handler;
+    if (handler && typeof document !== 'undefined') {
+      document.addEventListener('selectionchange', this.handleSelectionChange);
+    }
+  }
+
+  private emitSelection(selection: ReaderSelection | null): void {
+    const handler = this.selectionChangeHandler;
+    if (!handler) return;
+    try {
+      handler(selection);
+    } catch {
+      /* Host callbacks must not break selection tracking. */
+    }
+  }
+
   destroy(): void {
     if (this.destroyed) return;
+    this.setSelectionChangeHandler(null);
     this.destroyed = true;
     this.renderSeq += 1;
+    this.findController.destroy();
     this.content.removeEventListener('click', this.handleContentClick);
     if (this.mediaQuery && this.mediaQueryListener) {
       if (typeof this.mediaQuery.removeEventListener === 'function') {

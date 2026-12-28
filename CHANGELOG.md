@@ -3,6 +3,28 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
+## v0.3.0 (2026-12-28)
+
+### Added
+
+- Built-in in-content search controller: `reader.find(query, options)` with
+  whole-word/case-sensitive matching, `<mark class="mdr-find-hit">` highlighting,
+  current-match styling, and skipping of code blocks, form controls,
+  `[data-reader-find-ignore]` nodes and host UI. `findNext()`, `clearFind()`,
+  `getFindResult()` and the `onFind` callback complete the generic find API.
+- Selection hooks: `readSelection(content)` / `clearWindowSelection()` exports,
+  `reader.getSelection()`, `reader.clearSelection()`,
+  `reader.setSelectionChangeHandler()` and the `onSelectionChange` option.
+  Host UI can opt out with
+  `[data-reader-ui]`/`[data-reader-selection-ignore]`.
+- Exported find/selection TypeScript types (`FindOptions`, `FindNextOptions`,
+  `FindResult`, `ReaderSelection`).
+
+### Changed
+
+- Find highlights are cleared when `render()` replaces content or `destroy()`
+  runs.
+
 ## v0.2.2 (2026-12-26)
 
 ### Fixed
