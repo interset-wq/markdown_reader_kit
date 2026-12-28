@@ -143,6 +143,8 @@ export interface ReaderFeatures {
   sanitize?: boolean;
   /** Auto-link plain URLs in text. Default: true. */
   linkify?: boolean;
+  /** Wrap fenced code blocks with a language label and copy button. Default: true. */
+  codeCopy?: boolean;
 }
 
 export interface CopyInfo {
@@ -232,6 +234,27 @@ export interface ReaderOptions {
   highlight?: boolean | HighlightOptions;
   /** Feature toggles for expensive/optional features. Defaults preserve existing behavior. */
   features?: ReaderFeatures;
+  /**
+   * Extra DOMPurify configuration merged over the built-in safe defaults.
+   * Array values are appended to the default arrays (deduplicated) and plain
+   * object values are merged one level deep; other values replace defaults.
+   * Use only for host-specific attributes or URI schemes, never to weaken
+   * script/event handling protections.
+   */
+  sanitizeOptions?: Record<string, unknown>;
+  /**
+   * Transform rendered HTML before sanitization, for example to rewrite
+   * unsupported embedded elements into safe link placeholders.
+   */
+  transformHtml?: (html: string) => string;
+  /** Custom heading slugifier; defaults to the built-in Unicode-aware slugify. */
+  slugify?: (text: string) => string;
+  /**
+   * Show built-in offline image placeholders with retry on load failure.
+   * Set to false when the host renders its own failure placeholder (for
+   * example print/PDF output). Defaults to true.
+   */
+  imagePlaceholder?: boolean;
   onCopy?: (text: string, info: CopyInfo) => void | Promise<void>;
   onLinkClick?: (
     href: string,

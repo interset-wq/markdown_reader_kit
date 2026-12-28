@@ -1,5 +1,11 @@
 export declare const HTML_SANITIZE_CONFIG: Record<string, unknown>;
-export declare function sanitizeHtml(html: string): string;
+/**
+ * Merge host sanitization options over the safe defaults. Arrays are appended
+ * (deduplicated) so extra attributes/tags never drop the built-in allowlist;
+ * plain objects merge one level deep.
+ */
+export declare function mergeSanitizeConfig(overrides?: Record<string, unknown>): Record<string, unknown>;
+export declare function sanitizeHtml(html: string, options?: Record<string, unknown>): string;
 export declare const MERMAID_SANITIZE_CONFIG: Record<string, unknown>;
 export declare function sanitizeMermaidSvg(svg: string): string;
 /**

@@ -3,12 +3,12 @@ import { enLabels, zhCNLabels, labelsForLocale, resolveLabels, LABEL_KEYS } from
 import { slugify, resolveBaseUrl, defaultResolveUrl, validateResolvedImageUrl, validateResolvedLinkUrl } from './url';
 import { MermaidRenderer, mermaidSourceTooLarge, resolveMermaidOptions, DEFAULT_MERMAID_MAX_SOURCE_CHARS, DEFAULT_MERMAID_MAX_SOURCE_LINES } from './mermaid';
 import { buildTOCElement, renderTOCInto } from './headings';
-import { sanitizeHtml, sanitizeMermaidSvg, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG } from './sanitize';
+import { sanitizeHtml, sanitizeMermaidSvg, mergeSanitizeConfig, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG } from './sanitize';
 import { createMarkdownParser, renderMarkdownToHtml } from './markdown';
 import { VERSION } from './version';
 import { clearWindowSelection, readSelection } from './selection';
 export * from './types';
-export { MarkdownReader, createReader, renderMarkdown, formatLabel, enLabels, zhCNLabels, labelsForLocale, resolveLabels, LABEL_KEYS, slugify, resolveBaseUrl, defaultResolveUrl, validateResolvedImageUrl, validateResolvedLinkUrl, MermaidRenderer, mermaidSourceTooLarge, resolveMermaidOptions, DEFAULT_MERMAID_MAX_SOURCE_CHARS, DEFAULT_MERMAID_MAX_SOURCE_LINES, buildTOCElement, renderTOCInto, sanitizeHtml, sanitizeMermaidSvg, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG, createMarkdownParser, renderMarkdownToHtml, readSelection, clearWindowSelection, VERSION, };
+export { MarkdownReader, createReader, renderMarkdown, formatLabel, enLabels, zhCNLabels, labelsForLocale, resolveLabels, LABEL_KEYS, slugify, resolveBaseUrl, defaultResolveUrl, validateResolvedImageUrl, validateResolvedLinkUrl, MermaidRenderer, mermaidSourceTooLarge, resolveMermaidOptions, DEFAULT_MERMAID_MAX_SOURCE_CHARS, DEFAULT_MERMAID_MAX_SOURCE_LINES, buildTOCElement, renderTOCInto, sanitizeHtml, sanitizeMermaidSvg, mergeSanitizeConfig, HTML_SANITIZE_CONFIG, MERMAID_SANITIZE_CONFIG, createMarkdownParser, renderMarkdownToHtml, readSelection, clearWindowSelection, VERSION, };
 export declare const RECOMMENDED_CSP: string;
 export declare const RECOMMENDED_CSP_REMOTE_MEDIA: string;
 declare const api: {
@@ -35,6 +35,7 @@ declare const api: {
     renderTOCInto: typeof renderTOCInto;
     sanitizeHtml: typeof sanitizeHtml;
     sanitizeMermaidSvg: typeof sanitizeMermaidSvg;
+    mergeSanitizeConfig: typeof mergeSanitizeConfig;
     HTML_SANITIZE_CONFIG: Record<string, unknown>;
     MERMAID_SANITIZE_CONFIG: Record<string, unknown>;
     createMarkdownParser: typeof createMarkdownParser;

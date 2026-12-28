@@ -29,6 +29,7 @@ import { buildTOCElement, renderTOCInto } from './headings';
 import {
   sanitizeHtml,
   sanitizeMermaidSvg,
+  mergeSanitizeConfig,
   HTML_SANITIZE_CONFIG,
   MERMAID_SANITIZE_CONFIG,
 } from './sanitize';
@@ -64,6 +65,7 @@ export {
   renderTOCInto,
   sanitizeHtml,
   sanitizeMermaidSvg,
+  mergeSanitizeConfig,
   HTML_SANITIZE_CONFIG,
   MERMAID_SANITIZE_CONFIG,
   createMarkdownParser,
@@ -125,6 +127,7 @@ const api = {
   renderTOCInto,
   sanitizeHtml,
   sanitizeMermaidSvg,
+  mergeSanitizeConfig,
   HTML_SANITIZE_CONFIG,
   MERMAID_SANITIZE_CONFIG,
   createMarkdownParser,

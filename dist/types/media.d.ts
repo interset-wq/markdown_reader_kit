@@ -4,6 +4,7 @@ export interface MediaDeps {
     labels: ReaderLabels;
     imageResolver?: ImageResolver;
     linkResolver?: LinkResolver;
+    imagePlaceholder?: boolean;
 }
 export declare function processLinks(root: ParentNode, deps: MediaDeps): void;
 /**

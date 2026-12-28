@@ -303,7 +303,11 @@ Mermaid rendering is awaited (or resolves immediately when no diagram exists).
 | `mermaid` | `boolean \| MermaidOptions` | enabled | `{ enabled, lazy, maxSourceChars, maxSourceLines, scriptUrl, loader }`. `false` disables entirely. `lazy` defaults `true`; `false` preloads on construction. `scriptUrl` is resolved against `assetBaseUrl`. `loader` overrides script injection (useful for bundlers/tests). |
 | `math` | `boolean \| MathOptions` | enabled | `{ enabled, throwOnError, strict, trust, delimiters }`. Defaults: `throwOnError: false`, `strict: 'ignore'`, `trust: false`, delimiters `$$`, `\[`, `\(`, `$`. |
 | `highlight` | `boolean \| { enabled }` | enabled | Toggle highlight.js; code blocks remain styled/escaped. |
-| `features` | `ReaderFeatures` | all enabled | Lightweight host toggles: `{ math, mermaid, highlight, footnotes, taskLists, anchors, sanitize, linkify }`. Omitted/`true` values keep the default behavior. Set a feature to `false` to skip that work. `sanitize` defaults to `true`; disabling it removes built-in DOMPurify sanitization and should only be used for already-trusted HTML. |
+| `features` | `ReaderFeatures` | all enabled | Lightweight host toggles: `{ math, mermaid, highlight, footnotes, taskLists, anchors, sanitize, linkify, codeCopy }`. Omitted/`true` values keep the default behavior. Set a feature to `false` to skip that work. `sanitize` defaults to `true`; disabling it removes built-in DOMPurify sanitization and should only be used for already-trusted HTML. |
+| `sanitizeOptions` | `Record<string, unknown>` | — | Extra DOMPurify configuration merged over `HTML_SANITIZE_CONFIG`: arrays append (deduplicated), plain objects merge one level deep, other values replace defaults. Use for host-specific attributes/URI schemes, not to weaken script protections. |
+| `transformHtml` | `(html) => string` | none | Runs between Markdown rendering and sanitization; useful for replacing unsupported elements such as `<iframe>` with safe host placeholders. Exceptions are ignored. |
+| `slugify` | `(text) => string` | Unicode-aware built-in | Custom heading slugifier; heading IDs and `RenderResult.toc` use it. |
+| `imagePlaceholder` | `boolean` | `true` | Show built-in offline image placeholders with retry on failure. Set `false` when the host renders its own failure placeholder (for example print/PDF output). |
 | `onCopy` | `(text, info) => void \| Promise` | Clipboard API fallback | `info = { language, kind: 'code' \| 'mermaid' }`. Recommended in WebViews. |
 | `onLinkClick` | `(href, info, event) => boolean \| void` | none | Called for non-hash links after resolution; return `true` to prevent default navigation. `info = { href, external }` (`external` compares origin with `baseUrl`). |
 | `onRender` | `(result) => void` | none | Called after DOM + Mermaid settle. Exceptions are ignored. |
@@ -441,8 +445,8 @@ const reader = MarkdownReader.createReader({
 `validateResolvedLinkUrl`, `mermaidSourceTooLarge`, `resolveMermaidOptions`,
 `buildTOCElement`, `renderTOCInto`, `sanitizeHtml`, `sanitizeMermaidSvg`,
 `createMarkdownParser`, `renderMarkdownToHtml`, `readSelection`,
-`clearWindowSelection`, `RECOMMENDED_CSP`, `RECOMMENDED_CSP_REMOTE_MEDIA`,
-`VERSION`, and all TypeScript types.
+`clearWindowSelection`, `mergeSanitizeConfig`, `RECOMMENDED_CSP`,
+`RECOMMENDED_CSP_REMOTE_MEDIA`, `VERSION`, and all TypeScript types.
 
 ---
 

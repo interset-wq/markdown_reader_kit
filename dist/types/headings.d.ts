@@ -1,6 +1,7 @@
 import type { ReaderLabels, TocEntry } from './types';
 export interface HeadingOptions {
     anchors?: boolean;
+    slugify?: (text: string) => string;
 }
 /**
  * Assign stable, unique heading ids, optionally append permalink anchors, and

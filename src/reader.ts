@@ -159,6 +159,7 @@ interface ResolvedFeatures {
   anchors: boolean;
   sanitize: boolean;
   linkify: boolean;
+  codeCopy: boolean;
 }
 
 function resolveHighlightEnabled(
@@ -187,6 +188,7 @@ function resolveFeatures(options: ReaderOptions): ResolvedFeatures {
     anchors: features.anchors !== false,
     sanitize: features.sanitize !== false,
     linkify: features.linkify !== false,
+    codeCopy: features.codeCopy !== false,
   };
 }
 
@@ -455,7 +457,18 @@ export class MarkdownReader {
       throw new Error(`${labels.renderFailed}: ${message}`);
     }
 
-    const sanitized = this.features.sanitize ? sanitizeHtml(rendered) : rendered;
+    if (this.options.transformHtml) {
+      try {
+        const transformed = this.options.transformHtml(rendered);
+        if (typeof transformed === 'string') rendered = transformed;
+      } catch {
+        /* Host transforms must not break rendering. */
+      }
+    }
+
+    const sanitized = this.features.sanitize
+      ? sanitizeHtml(rendered, this.options.sanitizeOptions)
+      : rendered;
     const clean = this.features.math
       ? restoreProtectedMath(sanitized, protectedMath.replacements)
       : sanitized;
@@ -475,6 +488,7 @@ export class MarkdownReader {
       labels,
       imageResolver: this.options.imageResolver,
       linkResolver: this.options.linkResolver,
+      imagePlaceholder: this.options.imagePlaceholder,
     };
     fixPictureElements(staged);
     processLinks(staged, mediaDeps);
@@ -482,15 +496,18 @@ export class MarkdownReader {
 
     const toc = collectHeadingsAndAnchors(staged, labels, {
       anchors: this.features.anchors,
+      slugify: this.options.slugify,
     });
     decorateAlerts(staged, labels);
     if (this.features.footnotes) {
       decorateFootnotes(staged, labels);
     }
-    decorateCodeBlocks(staged, {
-      labels,
-      onCopy: this.options.onCopy,
-    });
+    if (this.features.codeCopy) {
+      decorateCodeBlocks(staged, {
+        labels,
+        onCopy: this.options.onCopy,
+      });
+    }
     wrapTables(staged);
 
     this.findController.clear();

@@ -3,6 +3,19 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
+## v0.4.0 (2026-12-28)
+
+### Added
+
+- Host integration hooks: `sanitizeOptions` (safe merge over DOMPurify
+  defaults via exported `mergeSanitizeConfig`), `transformHtml` before
+  sanitization, custom `slugify` for heading IDs/TOC, `imagePlaceholder: false`
+  for hosts that render their own image fallback, and `features.codeCopy` to
+  disable code-copy wrappers (for print/PDF output).
+- SVG `<image href/xlink:href>` URLs now resolve through `imageResolver` and
+  media URL validation alongside `<img>`, `<picture>`, video, audio and poster
+  sources.
+
 ## v0.3.0 (2026-12-28)
 
 ### Added

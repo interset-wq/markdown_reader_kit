@@ -19,6 +19,7 @@ function uniqueId(base: string, used: Set<string>): string {
 
 export interface HeadingOptions {
   anchors?: boolean;
+  slugify?: (text: string) => string;
 }
 
 /**
@@ -38,11 +39,13 @@ export function collectHeadingsAndAnchors(
     root.querySelectorAll('h1, h2, h3, h4, h5, h6'),
   );
   const anchorsEnabled = options.anchors !== false;
+  const slugifyText = options.slugify || slugify;
 
   for (const heading of headings) {
     const text = headingText(heading);
     const existingId = heading.getAttribute('id');
-    const baseId = existingId && existingId.trim() ? existingId.trim() : slugify(text);
+    const baseId =
+      existingId && existingId.trim() ? existingId.trim() : slugifyText(text);
     const id = uniqueId(baseId, used);
     used.add(id);
     heading.setAttribute('id', id);

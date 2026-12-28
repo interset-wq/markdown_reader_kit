@@ -62,8 +62,44 @@ export const HTML_SANITIZE_CONFIG: Record<string, unknown> = {
   ALLOW_DATA_ATTR: false,
 };
 
-export function sanitizeHtml(html: string): string {
-  return purifier().sanitize(html, HTML_SANITIZE_CONFIG);
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  );
+}
+
+/**
+ * Merge host sanitization options over the safe defaults. Arrays are appended
+ * (deduplicated) so extra attributes/tags never drop the built-in allowlist;
+ * plain objects merge one level deep.
+ */
+export function mergeSanitizeConfig(
+  overrides?: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!overrides) return HTML_SANITIZE_CONFIG;
+  const merged: Record<string, unknown> = { ...HTML_SANITIZE_CONFIG };
+  for (const [key, value] of Object.entries(overrides)) {
+    if (value === undefined) continue;
+    const current = merged[key];
+    if (Array.isArray(current) && Array.isArray(value)) {
+      merged[key] = Array.from(new Set([...current, ...value]));
+    } else if (isPlainObject(current) && isPlainObject(value)) {
+      merged[key] = { ...current, ...value };
+    } else {
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
+
+export function sanitizeHtml(
+  html: string,
+  options?: Record<string, unknown>,
+): string {
+  return purifier().sanitize(html, mergeSanitizeConfig(options));
 }
 
 export const MERMAID_SANITIZE_CONFIG: Record<string, unknown> = {

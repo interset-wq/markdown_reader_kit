@@ -18,6 +18,7 @@ export interface MediaDeps {
   labels: ReaderLabels;
   imageResolver?: ImageResolver;
   linkResolver?: LinkResolver;
+  imagePlaceholder?: boolean;
 }
 
 function mergeRel(element: Element, values: string[]): void {
@@ -225,7 +226,11 @@ function setupImage(img: HTMLImageElement, deps: MediaDeps): void {
 
   const labels = deps.labels;
 
-  function showPlaceholder(): HTMLElement {
+  function showPlaceholder(): HTMLElement | null {
+    if (deps.imagePlaceholder === false) {
+      img.classList.add('image-error');
+      return null;
+    }
     if (state.placeholder && state.placeholder.isConnected) {
       return state.placeholder;
     }
@@ -341,6 +346,7 @@ function setupImage(img: HTMLImageElement, deps: MediaDeps): void {
   const initial = resolveImageUrl(rawSrc, img, deps, false, 0);
   if (!initial) {
     showPlaceholder();
+    if (deps.imagePlaceholder === false) img.remove();
     return;
   }
 
@@ -350,6 +356,7 @@ function setupImage(img: HTMLImageElement, deps: MediaDeps): void {
   img.setAttribute('src', initial);
 
   const checkComplete = (): void => {
+    if (deps.imagePlaceholder === false) return;
     if (!state.placeholder && img.complete && img.naturalWidth === 0) {
       showPlaceholder();
     }
@@ -381,6 +388,16 @@ export function processImages(root: ParentNode, deps: MediaDeps): void {
       if (next) el.setAttribute('src', next);
       else el.removeAttribute('src');
     });
+
+  root.querySelectorAll('image').forEach((el) => {
+    for (const attribute of ['href', 'xlink:href']) {
+      const raw = el.getAttribute(attribute);
+      if (!raw) continue;
+      const next = resolveImageUrl(raw, el, deps, false, 0);
+      if (next) el.setAttribute(attribute, next);
+      else el.removeAttribute(attribute);
+    }
+  });
 
   root.querySelectorAll('img').forEach((img) => {
     setupImage(img as HTMLImageElement, deps);
