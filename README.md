@@ -175,6 +175,12 @@ lives. For the browser global it defaults to the directory of the loaded
 `markdown-reader.js`; for ESM imports set it explicitly (defaults to the
 document base directory).
 
+### External consumer example
+
+`example/` is a standalone strict-CSP consumer that installs only the published
+npm release (`npm ci && npm test`); CI verifies its assets, layout, offline
+rendering, find highlights and notices.
+
 ### Pairing with `webview_content_kit`
 
 `webview_content_kit` provides the token-guarded loopback server, CSP headers

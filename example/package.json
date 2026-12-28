@@ -1,0 +1,16 @@
+{
+  "name": "markdown-reader-kit-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone strict-CSP consumer of the published markdown-reader-kit npm package",
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "markdown-reader-kit": "0.4.0"
+  },
+  "devDependencies": {
+    "jsdom": "29.1.1"
+  }
+}
