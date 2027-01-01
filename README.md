@@ -598,6 +598,14 @@ this runtime.
 
 ---
 
+## Versioning
+
+Releases follow [Semantic Versioning](https://semver.org/). Starting with
+1.0.0, the documented public API, the `window.MarkdownReader` / ESM runtime
+exports, CSS class hooks and the committed `dist/` entry points are stable
+public contracts: breaking changes require a new major version. Additive
+options, hooks and rendering features are minor releases.
+
 ## Development and testing
 
 Requires Node `^22.13.0 || ^24.0.0 || >=26.0.0` (pinned to the supported
@@ -607,7 +615,7 @@ toolchain of Vitest 5 / jsdom 29; see `engines` and `package-lock.json`).
 npm ci
 npm run typecheck     # tsc --noEmit
 npm run build         # rebuild dist/ (esbuild + declarations + CSS/fonts/licenses)
-npm test              # Vitest + jsdom: 71 tests
+npm test              # Vitest + jsdom: 89 tests
 npm run smoke -- path/to/file.md   # smoke-render Markdown with dist bundle + jsdom
 ```
 
