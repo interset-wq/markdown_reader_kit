@@ -3,6 +3,16 @@
 All notable changes to `markdown-reader-kit` are documented in this file.
 Format follows Keep a Changelog; versions use semantic versioning.
 
+## v1.0.0 (2027-01-01)
+
+### Changed
+
+- Promoted the package to 1.0.0 with no breaking changes since 0.4.0. The
+  documented public API, runtime exports, CSS hooks and committed `dist/`
+  entry points are now covered by Semantic Versioning; breaking changes require
+  a new major release.
+- README documents the stability and versioning policy.
+
 ## v0.4.0 (2026-12-28)
 
 ### Added
