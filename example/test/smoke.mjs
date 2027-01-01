@@ -16,7 +16,7 @@ function check(condition, message) {
 }
 
 check(pkg.name === 'markdown-reader-kit', `unexpected package ${pkg.name}`);
-check(pkg.version === '0.4.0', `expected published 0.4.0, got ${pkg.version}`);
+check(pkg.version === '1.0.0', `expected published 1.0.0, got ${pkg.version}`);
 
 const dist = path.join(packageRoot, 'dist');
 for (const relative of [
